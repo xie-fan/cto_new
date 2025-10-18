@@ -1,7 +1,10 @@
 import os
-from dotenv import load_dotenv
 
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 
 class Config:
@@ -19,5 +22,12 @@ class Config:
     REQUEST_DELAY = float(os.getenv('REQUEST_DELAY', 1.0))
     USER_AGENT = os.getenv('USER_AGENT', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
     
-    BASE_URL = 'https://prts.wiki'
-    OPERATORS_LIST_URL = 'https://prts.wiki/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88'
+    BASE_URL = os.getenv('BASE_URL', 'https://prts.wiki')
+    OPERATORS_LIST_URL = os.getenv(
+        'OPERATORS_LIST_URL',
+        f"{BASE_URL.rstrip('/')}/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88"
+    )
+    OPERATOR_PAGE_BASE = os.getenv(
+        'OPERATOR_PAGE_BASE',
+        f"{BASE_URL.rstrip('/')}/w/"
+    )

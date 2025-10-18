@@ -76,12 +76,33 @@ pip install -r requirements.txt
 
 ### 步骤 3: 运行爬虫
 
+#### 方式 A: 从在线 PRTS Wiki 爬取（默认）
+
 ```bash
 python main.py
 ```
 
+#### 方式 B: 从本地 HTML 文件读取
+
+如果您有包含干员信息的 HTML 文件：
+
+```bash
+# 首先创建示例文件
+python main.py --create-sample
+
+# 然后从文件读取（需要编辑 operators_sample.html 添加更多干员）
+python main.py --file operators_sample.html
+```
+
+#### 方式 C: 测试模式（只爬取少量干员）
+
+```bash
+# 只爬取前 5 个干员进行测试
+python main.py --limit 5
+```
+
 就这么简单！爬虫会自动：
-1. 从 PRTS 维基获取所有干员列表
+1. 从 PRTS 维基获取所有干员列表（或从文件读取）
 2. 访问每个干员的详情页
 3. 提取后勤技能信息
 4. 保存到数据库
