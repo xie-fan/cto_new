@@ -5,11 +5,13 @@
 ## 功能特性
 
 - 🔍 自动爬取 PRTS 维基上所有干员的后勤技能信息
+- 📁 支持从本地HTML文件读取干员列表（解析 data-zh 属性）
 - 💾 支持两种数据库存储方案：MySQL 和 MongoDB
 - 🛡️ 完善的错误处理和日志记录
 - ⏱️ 可配置的请求延迟，避免对服务器造成压力
 - 🌐 正确处理中文字符编码
 - 📊 详细的爬取统计信息
+- 🔧 丰富的命令行参数支持
 
 ## 爬取的数据字段
 
@@ -83,6 +85,12 @@ MYSQL_DATABASE=arknights
 ### 3. 其他配置项
 
 ```env
+# 可选: 自定义数据来源
+BASE_URL=https://prts.wiki
+OPERATORS_LIST_URL=https://prts.wiki/w/%E5%B9%B2%E5%91%98%E4%B8%80%E8%A7%88
+OPERATOR_PAGE_BASE=https://prts.wiki/w/
+
+# 请求设置
 REQUEST_DELAY=1.0  # 请求之间的延迟（秒）
 USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 ```
@@ -137,15 +145,84 @@ USER_AGENT=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 
 ## 使用方法
 
-### 运行爬虫
+### 基本用法
+
+#### 1. 从PRTS Wiki在线爬取（默认）
 
 ```bash
 python main.py
 ```
 
+#### 2. 从本地HTML文件读取干员列表
+
+如果你已经有包含干员信息的HTML文件，可以使用 `--file` 参数：
+
+```bash
+python main.py --file operators.html
+```
+
+HTML文件格式示例：
+```html
+<div data-zh="12F" data-profession="术师"></div>
+<div data-zh="阿米娅" data-profession="术师"></div>
+<div data-zh="能天使" data-profession="狙击"></div>
+```
+
+#### 3. 创建示例HTML文件
+
+生成一个示例HTML文件供参考：
+
+```bash
+python main.py --create-sample
+```
+
+### 命令行参数
+
+```
+python main.py [选项]
+
+选项:
+  --file, -f FILE           从HTML文件读取干员列表
+  --create-sample           创建示例HTML文件并退出
+  --limit, -l NUM           限制爬取的干员数量（用于测试）
+  --verbose, -v             显示详细日志
+  --db-type TYPE            覆盖配置文件中的数据库类型 (mongodb/mysql)
+  --request-delay SECONDS   覆盖请求延迟（秒）
+  --no-online-fallback      仅使用本地文件，不从PRTS Wiki获取数据
+  -h, --help               显示帮助信息
+```
+
+### 使用示例
+
+```bash
+# 测试运行，只爬取前5个干员
+python main.py --limit 5
+
+# 从文件读取并使用MySQL存储
+python main.py --file operators.html --db-type mysql
+
+# 使用更快的请求延迟（注意：不建议设置太低）
+python main.py --request-delay 0.5
+
+# 显示详细日志进行调试
+python main.py --verbose
+```
+
 ### 查看日志
 
 程序运行时会在控制台输出日志，同时将详细日志保存到 `scraper.log` 文件中。
+
+### 在代码中使用文件解析模块
+
+```python
+from file_parser import OperatorFileParser
+
+parser = OperatorFileParser()
+operators = parser.parse_operators_from_file('operators.html')
+
+for name, url in operators:
+    print(name, url)
+```
 
 ### 示例输出
 
@@ -173,12 +250,20 @@ python main.py
 .
 ├── config.py           # 配置管理
 ├── models.py           # 数据模型定义
-├── scraper.py          # 爬虫逻辑
+├── scraper.py          # 网页爬虫逻辑
+├── file_parser.py      # 文件解析模块（从本地HTML文件读取干员）
 ├── database.py         # 数据库操作
+├── utils.py            # 工具函数
 ├── main.py             # 主程序入口
+├── test_scraper.py     # 测试脚本
+├── examples.py         # 示例脚本
+├── export_data.py      # 数据导出工具
+├── setup.py            # 交互式设置向导
 ├── requirements.txt    # Python依赖
 ├── .env.example        # 配置文件示例
 ├── .gitignore          # Git忽略文件
+├── FILE_PARSING.md     # 文件解析模块说明
+├── CHANGELOG.md        # 更新日志
 └── README.md           # 项目说明文档
 ```
 
