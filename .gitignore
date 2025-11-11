@@ -44,6 +44,17 @@ env/
 *.sqlite
 *.sqlite3
 
+# Testing
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
 # OS
 .DS_Store
 Thumbs.db
